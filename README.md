@@ -1,72 +1,39 @@
-# 🏠 Zillow Data Entry Automator
+# Zillow Data Entry Automator
 
-A Python bot that automates the tedious task of scraping real estate listings from Zillow and populating a Google Form with the data. The final output is a clean, ready-to-share Google Sheet, effectively automating a common data entry job.
+A Python automation script that scrapes San Francisco rental listings from a Zillow-Clone page with Requests and BeautifulSoup, extracts each property's address, price, and link, and then uses Selenium to enter every listing into a Google Form, one submission per property — turning a manual copy-paste data-entry task into a single run that fills a Google Sheet (via the form's responses).
 
-## 🚀 Features
+## Features
+- Scrapes property addresses, monthly prices, and listing links from the Zillow-Clone search page using BeautifulSoup (`data-test` selectors), with browser-like request headers
+- Cleans price text (removing `/mo`, `+`, and similar suffixes) before saving
+- Automates Chrome with Selenium: opens the Google Form, fills the address, price, and link fields for each listing, submits, and clicks "Submit another response" to repeat
+- Prints progress for each property added and closes the browser when finished
 
-- **Web Scraping:** Uses `BeautifulSoup` and `Requests` to extract property details (Address, Price, Link) from Zillow search results.
-- **Browser Automation:** Uses `Selenium` to automatically fill out a Google Form with the scraped data.
-- **Error Handling:** Includes basic error handling to skip problematic listings and continue running.
-- **Simple Setup:** Easy-to-follow instructions to get the bot running in minutes.
+## Tech stack
+- Python (`requests`, `beautifulsoup4`, `selenium`)
+- BeautifulSoup for HTML parsing
+- Selenium WebDriver with Chrome (kept open after the run via the `detach` option)
+- Google Forms as the data-entry target
 
-## 📦 Prerequisites
+## How it works
+1. `main.py` fetches the Zillow-Clone page and parses the listing cards.
+2. It builds three parallel lists: addresses, prices, and links.
+3. It launches Chrome, opens the Google Form, and for each listing types the address, price, and link into the form fields and submits.
+4. After each submission it follows "Submit another response" and continues until all listings are entered.
 
-Before running this script, ensure you have the following:
+## Setup and run
+There is no `requirements.txt` in this repository; install the packages the code imports. You also need Google Chrome installed for Selenium.
 
-1.  **Python 3.x** installed on your system.
-2.  **Google Chrome** browser.
-3.  A **Google Account** to create a form.
+```bash
+pip install requests beautifulsoup4 selenium
+```
 
-## ⚙️ Installation
+```bash
+git clone https://github.com/fuad-tafese-dev/zillow-data-entry-automator.git
+cd zillow-data-entry-automator
+python main.py
+```
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/your-username/zillow-data-entry-automator.git
-    cd zillow-data-entry-automator
-    ```
+The script reads the `ZILLOW_CLONE_URL` and `GOOGLE_FORM_URL` constants at the top of `main.py` — update them to your own clone page and Google Form before running. Note the form field XPaths in the script match the original form's layout, so adjust them if your form differs.
 
-2.  **Install the required Python libraries:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-    *The `requirements.txt` file should contain:*
-    ```txt
-    beautifulsoup4
-    requests
-    selenium
-    ```
-
-3.  **Download ChromeDriver:**
-    - Visit the [ChromeDriver download page](https://sites.google.com/chromium.org/driver/).
-    - Download the version that matches your installed version of Google Chrome.
-    - Place the downloaded `chromedriver` executable in the project folder or note its path.
-
-## 🛠️ Setup & Configuration
-
-### 1. Get Your Zillow URL
-- Go to [Zillow.com](https://www.zillow.com/).
-- Manually apply all your search filters (e.g., location, price, bedrooms).
-- Copy the full URL from the address bar once the results load.
-- Paste this URL into the script as the `ZILLOW_URL` variable.
-
-### 2. Create Your Google Form
-- Create a new Google Form.
-- Add three questions:
-  1.  **Short answer:** "What is the address of the property?"
-  2.  **Short answer:** "What is the price per month?"
-  3.  **Short answer:** "What is the link to the property?"
-- Open the live form and copy its URL.
-- Paste this URL into the script as the `GOOGLE_FORM_URL` variable.
-
-### 3. Update the Script (CRITICAL)
-You must inspect the webpages and update the element selectors in the script for it to work.
-
-- **For Zillow Selectors:** Right-click on a property's price/address on your results page and "Inspect" to find the current HTML class names. Update the `soup.find()` commands accordingly.
-- **For Google Form Selectors:** Inspect the input fields on your form to confirm their `aria-label` or `name` attributes. Update the `driver.find_element()` commands.
-
-### 4. Set the ChromeDriver Path
-Edit the line in the script that creates the WebDriver to point to your `chromedriver` location:
-```python
-driver = webdriver.Chrome(executable_path='./chromedriver') # If it's in the project folder
-# or
-driver = webdriver.Chrome(executable_path='C:/PATH/TO/chromedriver.exe') # Full path for Windows
+## Author
+Fuad Tafese — github.com/fuad-tafese-dev
